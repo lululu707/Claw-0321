@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人记账本</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 登录/注册页面 -->
+    <div id="authPage" class="page">
+        <div class="auth-container">
+            <h1>个人记账本</h1>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">登录</button>
+                <button class="tab-btn" data-tab="register">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginUsername">用户名</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">密码</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="submit-btn">登录</button>
+            </form>
+            
+            <!-- 注册表单 -->
+            <form id="registerForm" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="registerUsername">用户名</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">密码</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">确认密码</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="submit-btn">注册</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 主页面 -->
+    <div id="mainPage" class="page hidden">
+        <div class="header">
+            <h1>个人记账本</h1>
+            <div class="user-info">
+                <span id="welcomeUser">欢迎，用户</span>
+                <button id="logoutBtn" class="logout-btn">退出登录</button>
+            </div>
+        </div>
+        
+        <!-- 励志语录区域 -->
+        <div class="motivation-section">
+            <div class="motivation-content">
+                <div class="motivation-icon">💰</div>
+                <div class="motivation-quote" id="motivationQuote">
+                    理财的第一步是记账，记账的第一步是现在开始！
+                </div>
+                <button class="refresh-quote-btn" id="refreshQuote" title="换一句">🔄</button>
+            </div>
+            <div class="motivation-tips">
+                <span class="tip-item">💡 每天记账，养成好习惯</span>
+                <span class="tip-item">📊 分析支出，优化消费</span>
+                <span class="tip-item">🎯 设定目标，坚持储蓄</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- 添加记录表单 -->
+            <div class="add-record-section">
+                <h2>添加记账记录</h2>
+                <form id="recordForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="recordType" required>
+                                <option value="income">收入</option>
+                                <option value="expense">支出</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>类别</label>
+                            <select id="recordCategory" required>
+                                <!-- 动态填充 -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>金额</label>
+                            <input type="number" id="recordAmount" step="0.01" min="0.01" required placeholder="请输入金额">
+                        </div>
+                        <div class="form-group">
+                            <label>日期</label>
+                            <input type="date" id="recordDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>备注（可选）</label>
+                        <input type="text" id="recordNote" placeholder="添加备注...">
+                    </div>
+                    <button type="submit" class="submit-btn">添加记录</button>
+                </form>
+            </div>
+            
+            <!-- 统计区域 -->
+            <div class="stats-section">
+                <h2>统计报表</h2>
+                <div class="stats-tabs">
+                    <button class="stats-tab-btn active" data-period="week">本周</button>
+                    <button class="stats-tab-btn" data-period="month">本月</button>
+                    <button class="stats-tab-btn" data-period="quarter">本季度</button>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-label">总收入</div>
+                        <div class="stat-value income" id="totalIncome">¥0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">总支出</div>
+                        <div class="stat-value expense" id="totalExpense">¥0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">结余</div>
+                        <div class="stat-value balance" id="totalBalance">¥0.00</div>
+                    </div>
+                </div>
+                
+                <div class="category-stats">
+                    <h3>类别统计</h3>
+                    <div class="category-charts">
+                        <div class="chart-container">
+                            <h4>收入分类</h4>
+                            <div id="incomeChart" class="chart"></div>
+                        </div>
+                        <div class="chart-container">
+                            <h4>支出分类</h4>
+                            <div id="expenseChart" class="chart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 记录列表 -->
+            <div class="records-section">
+                <h2>记账记录</h2>
+                <div class="records-filter">
+                    <input type="date" id="filterStartDate" placeholder="开始日期">
+                    <input type="date" id="filterEndDate" placeholder="结束日期">
+                    <select id="filterType">
+                        <option value="all">全部</option>
+                        <option value="income">收入</option>
+                        <option value="expense">支出</option>
+                    </select>
+                    <button id="filterBtn" class="filter-btn">筛选</button>
+                    <button id="resetFilterBtn" class="reset-btn">重置</button>
+                </div>
+                <div id="recordsList" class="records-list">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 编辑模态框 -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>编辑记录</h2>
+            <form id="editForm">
+                <input type="hidden" id="editRecordId">
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="editType" required>
+                        <option value="income">收入</option>
+                        <option value="expense">支出</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>类别</label>
+                    <select id="editCategory" required>
+                        <!-- 动态填充 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>金额</label>
+                    <input type="number" id="editAmount" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="editDate" required>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="editNote">
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="submit-btn">保存</button>
+                    <button type="button" class="cancel-btn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
